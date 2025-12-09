@@ -1,0 +1,1057 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+{
+  "name": "GeoStats Guess",
+  "description": "Um jogo de curiosidades geográficas onde você adivinha o país com base no IDH, População e Taxa de Homicídios usando dados reais e dicas de IA.",
+  "requestFramePermissions": []
+}
+{
+  "name": "geostats-guess",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "@google/genai": "^1.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
+
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/drive/1K31EJhxUCAHRYrD8JBNli1R-cJSSWBmE
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+
+export const TRANSLATIONS = {
+  pt: {
+    title: "GeoStats",
+    subtitle: "O DESAFIO GLOBAL",
+    lives: "Vidas",
+    easy: "Fácil",
+    medium: "Médio",
+    hard: "Difícil",
+    chooseDifficulty: "Escolha sua dificuldade para iniciar",
+    leaderboardButton: "Ver Placar Global",
+    leaderboardTitle: "Ranking Global",
+    pos: "Pos",
+    agent: "Agente",
+    points: "Pontos",
+    you: "VOCÊ",
+    back: "Voltar (ENTER)",
+    gameOver: "Fim de Jogo",
+    finalScore: "Pontuação Final",
+    countryWas: "O país era",
+    tryAgain: "Tentar Novamente (ENTER)",
+    menu: "Menu",
+    success: "Acertou!",
+    nextChallenge: "Próximo Desafio (ENTER)",
+    missionTitle: "Missão",
+    missionText: "Identifique o país com base nos dados táticos abaixo",
+    source: "Fonte de Dados: Estimativas Globais 2022-2024",
+    loadingFact: "Carregando curiosidade...",
+    hintButton: "DICA (-1 VIDA)",
+    placeholder: "DIGITE O PAÍS...",
+    wait: "AGUARDE...",
+    select: "Selecionar",
+    viewRanking: "Ver Ranking",
+    backMenu: "Menu",
+    stats: {
+      HDI: "IDH",
+      POPULATION: "População",
+      HOMICIDE: "Homicídios (100k)",
+      INDEPENDENCE: "Fundação/Indep."
+    },
+    hints: {
+      continent: "CONTINENTE",
+      language: "IDIOMA",
+      celebrity: "CELEBRIDADE"
+    }
+  },
+  en: {
+    title: "GeoStats",
+    subtitle: "THE GLOBAL CHALLENGE",
+    lives: "Lives",
+    easy: "Easy",
+    medium: "Medium",
+    hard: "Hard",
+    chooseDifficulty: "Choose your difficulty to start",
+    leaderboardButton: "View Global Leaderboard",
+    leaderboardTitle: "Global Ranking",
+    pos: "Pos",
+    agent: "Agent",
+    points: "Points",
+    you: "YOU",
+    back: "Back (ENTER)",
+    gameOver: "Game Over",
+    finalScore: "Final Score",
+    countryWas: "The country was",
+    tryAgain: "Try Again (ENTER)",
+    menu: "Menu",
+    success: "Correct!",
+    nextChallenge: "Next Challenge (ENTER)",
+    missionTitle: "Mission",
+    missionText: "Identify the country based on the tactical data below",
+    source: "Data Source: Global Estimates 2022-2024",
+    loadingFact: "Loading fun fact...",
+    hintButton: "HINT (-1 LIFE)",
+    placeholder: "TYPE THE COUNTRY...",
+    wait: "WAIT...",
+    select: "Select",
+    viewRanking: "View Ranking",
+    backMenu: "Menu",
+    stats: {
+      HDI: "HDI",
+      POPULATION: "Population",
+      HOMICIDE: "Homicides (100k)",
+      INDEPENDENCE: "Founded/Indep."
+    },
+    hints: {
+      continent: "CONTINENT",
+      language: "LANGUAGE",
+      celebrity: "CELEBRITY"
+    }
+  }
+};
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}
+export type Language = 'pt' | 'en';
+
+export interface CountryData {
+  name: string;
+  name_en: string; // English name
+  hdi: number; // Human Development Index (0-1)
+  population: number; // Raw number
+  homicideRate: number; // Per 100k inhabitants
+  continent: string;
+  continent_en: string; // English continent
+  flagEmoji: string;
+  language: string;
+  language_en: string; // English language name
+  famousPlayer: string; // Football player or famous athlete
+  independenceYear: string; // String to handle "Antiquity", "BC", etc.
+  independenceYear_en?: string; // Optional English override if notes differ (e.g. "a.C." vs "BC")
+}
+
+export interface GameState {
+  status: 'menu' | 'playing' | 'success' | 'gameover' | 'leaderboard';
+  score: number;
+  lives: number;
+  maxLives: number;
+  currentCountry: CountryData | null;
+  history: string[];
+  roundErrors: number;
+  autoHints: string[];
+  language: Language; // Added language to state
+}
+
+export enum StatType {
+  HDI = 'HDI',
+  POPULATION = 'POPULATION',
+  HOMICIDE = 'HOMICIDE',
+  INDEPENDENCE = 'INDEPENDENCE'
+}
+
+export interface HighScore {
+  name: string;
+  score: number;
+  isUser?: boolean;
+  date: string;
+}
+import path from 'path';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, '.', '');
+    return {
+      server: {
+        port: 3000,
+        host: '0.0.0.0',
+      },
+      plugins: [react()],
+      define: {
+        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+      },
+      resolve: {
+        alias: {
+          '@': path.resolve(__dirname, '.'),
+        }
+      }
+    };
+});
+
+GEMINI_API_KEY=PLACEHOLDER_API_KEY
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { COUNTRIES } from './constants';
+import { CountryData, GameState, StatType, HighScore, Language } from './types';
+import StatCard from './components/StatCard';
+import GuessInput from './components/GuessInput';
+import { getFunFact } from './services/geminiService';
+import { TRANSLATIONS } from './translations';
+
+// Icons
+const UsersIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+  </svg>
+);
+
+const ChartIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+  </svg>
+);
+
+const ShieldIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+  </svg>
+);
+
+const LightBulbIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+  </svg>
+);
+
+// New type for feedback status
+type FeedbackStatus = 'idle' | 'success' | 'error';
+
+// Fake global data to populate leaderboard
+const FAKE_GLOBAL_SCORES: HighScore[] = [
+  { name: "GeoMaster_99", score: 2500, date: "2024-05-10" },
+  { name: "AtlasHunter", score: 1800, date: "2024-05-11" },
+  { name: "MapaMundi", score: 1200, date: "2024-05-12" },
+  { name: "ExplorerBR", score: 900, date: "2024-05-09" },
+  { name: "VascoDaGama", score: 600, date: "2024-05-08" },
+];
+
+function App() {
+  const [gameState, setGameState] = useState<GameState>({
+    status: 'menu',
+    score: 0,
+    lives: 5,
+    maxLives: 5,
+    currentCountry: null,
+    history: [],
+    roundErrors: 0,
+    autoHints: [],
+    language: 'pt',
+  });
+  
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [feedbackStatus, setFeedbackStatus] = useState<FeedbackStatus>('idle');
+  const [funFact, setFunFact] = useState<string | null>(null);
+  const [leaderboard, setLeaderboard] = useState<HighScore[]>([]);
+
+  const t = TRANSLATIONS[gameState.language];
+
+  // Helper: Format numbers
+  const formatPopulation = (num: number) => {
+    const isEn = gameState.language === 'en';
+    const billion = isEn ? 'Billion' : 'Bilhões';
+    const million = isEn ? 'Million' : 'Milhões';
+
+    if (num >= 1000000000) return `${(num / 1000000000).toFixed(2)} ${billion}`;
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)} ${million}`;
+    return num.toLocaleString();
+  };
+
+  // Load Leaderboard on mount
+  useEffect(() => {
+    const savedScore = localStorage.getItem('geoStatsHighScore');
+    let userHighScores: HighScore[] = [];
+    if (savedScore) {
+      userHighScores = [{
+        name: t.you,
+        score: parseInt(savedScore, 10),
+        isUser: true,
+        date: new Date().toISOString().split('T')[0]
+      }];
+    }
+    
+    // Merge and sort
+    const allScores = [...FAKE_GLOBAL_SCORES, ...userHighScores].sort((a, b) => b.score - a.score);
+    setLeaderboard(allScores.slice(0, 10)); // Top 10
+  }, [gameState.status, t.you]);
+
+  const saveHighScore = (score: number) => {
+    const currentHigh = localStorage.getItem('geoStatsHighScore');
+    if (!currentHigh || score > parseInt(currentHigh, 10)) {
+      localStorage.setItem('geoStatsHighScore', score.toString());
+    }
+  };
+
+  const getCountryName = useCallback((c: CountryData) => {
+    return gameState.language === 'en' ? c.name_en : c.name;
+  }, [gameState.language]);
+
+  const getRandomCountry = (history: string[]): CountryData | null => {
+    const available = COUNTRIES.filter(c => !history.includes(c.name));
+    if (available.length === 0) return null;
+    return available[Math.floor(Math.random() * available.length)];
+  };
+
+  const startGame = (lives: number) => {
+    const firstCountry = getRandomCountry([]);
+    setGameState(prev => ({
+      ...prev,
+      status: 'playing',
+      score: 0,
+      lives: lives,
+      maxLives: lives,
+      currentCountry: firstCountry,
+      history: firstCountry ? [firstCountry.name] : [],
+      roundErrors: 0,
+      autoHints: [],
+    }));
+    setFeedbackMessage(null);
+    setFeedbackStatus('idle');
+    setFunFact(null);
+  };
+
+  const restartGame = () => {
+    startGame(gameState.maxLives);
+  };
+
+  const nextRound = useCallback(async () => {
+    const nextCountry = getRandomCountry(gameState.history);
+    
+    if (!nextCountry) {
+        saveHighScore(gameState.score);
+        setGameState(prev => ({ ...prev, status: 'gameover' }));
+        return;
+    }
+
+    setGameState(prev => ({
+      ...prev,
+      status: 'playing',
+      currentCountry: nextCountry,
+      history: [...prev.history, nextCountry.name],
+      roundErrors: 0,
+      autoHints: [],
+    }));
+    setFeedbackMessage(null);
+    setFeedbackStatus('idle');
+    setFunFact(null);
+  }, [gameState.history, gameState.score]);
+
+  // Global key listener for game flow
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        if (gameState.status === 'success') {
+          nextRound();
+        } else if (gameState.status === 'gameover') {
+          restartGame();
+        } else if (gameState.status === 'leaderboard') {
+          setGameState(prev => ({ ...prev, status: 'menu' }));
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [gameState.status, nextRound, gameState.maxLives]);
+
+  const handleGuess = (guess: string) => {
+    if (!gameState.currentCountry || gameState.status !== 'playing') return;
+
+    const correctName = getCountryName(gameState.currentCountry);
+
+    if (guess.toLowerCase() === correctName.toLowerCase()) {
+      // SUCCESS - UPDATE STATE IMMEDIATELY FOR PERFORMANCE
+      setFeedbackStatus('success');
+      
+      // Update state first
+      setGameState(prev => ({
+        ...prev,
+        status: 'success',
+        score: prev.score + 100,
+      }));
+
+      // Fetch fact in background with language
+      getFunFact(gameState.currentCountry, gameState.language).then(fact => {
+        setFunFact(fact);
+      });
+
+    } else {
+      // ERROR
+      setFeedbackStatus('error');
+      
+      const newLives = gameState.lives - 1;
+      
+      if (newLives <= 0) {
+        // Game Over
+        saveHighScore(gameState.score);
+        setGameState(prev => ({ ...prev, lives: 0, status: 'gameover' }));
+      } else {
+        // Continue playing with penalty
+        setGameState(prev => ({ ...prev, lives: newLives }));
+        
+        // Reset feedback animation after 800ms so user can type again comfortably
+        setTimeout(() => {
+          setFeedbackStatus('idle');
+        }, 800);
+      }
+    }
+  };
+
+  const handleRequestHint = () => {
+    if (!gameState.currentCountry || gameState.status !== 'playing') return;
+    
+    if (gameState.lives <= 1) return;
+
+    const country = gameState.currentCountry;
+    const isEn = gameState.language === 'en';
+
+    const possibleHints = [
+       { key: 'continent', text: `${t.hints.continent}: ${isEn ? country.continent_en : country.continent}` },
+       { key: 'language', text: `${t.hints.language}: ${isEn ? country.language_en : country.language}` },
+       { key: 'player', text: `${t.hints.celebrity}: ${country.famousPlayer}` }
+    ];
+
+    const currentHints = gameState.autoHints;
+    const available = possibleHints.filter(h => !currentHints.includes(h.text));
+
+    if (available.length === 0) return; 
+
+    const randomHint = available[Math.floor(Math.random() * available.length)];
+    
+    setGameState(prev => ({
+       ...prev,
+       lives: prev.lives - 1,
+       autoHints: [...prev.autoHints, randomHint.text]
+    }));
+  };
+
+  const toggleLanguage = () => {
+    setGameState(prev => ({
+      ...prev,
+      language: prev.language === 'pt' ? 'en' : 'pt'
+    }));
+  };
+
+  // --- Renders ---
+
+  const LangButton = () => (
+    <button 
+      onClick={toggleLanguage}
+      className="absolute top-6 right-6 z-50 flex items-center gap-2 bg-neutral-900/80 border border-gray-700 px-3 py-1.5 rounded-full hover:border-white transition-all group"
+    >
+      <span className="text-xl">{gameState.language === 'pt' ? '🇧🇷' : '🇺🇸'}</span>
+      <span className="text-xs font-mono font-bold text-gray-400 group-hover:text-white">
+        {gameState.language === 'pt' ? 'PT' : 'EN'}
+      </span>
+    </button>
+  );
+
+  if (gameState.status === 'menu') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
+        <LangButton />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-600/10 rounded-full blur-[100px]"></div>
+
+        <div className="max-w-4xl w-full text-center space-y-12 animate-fade-in relative z-10">
+          <div className="space-y-4">
+            <h1 className="text-6xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400 tracking-tighter uppercase drop-shadow-sm">
+              Geo<span className="text-red-600">Stats</span>
+            </h1>
+            <p className="text-red-100 text-xl md:text-2xl font-light tracking-wide">
+              {t.subtitle}
+            </p>
+          </div>
+          
+          <div className="flex flex-col md:flex-row gap-6 justify-center w-full">
+            <button
+              onClick={() => startGame(10)}
+              className="flex-1 p-8 bg-neutral-900 border-2 border-green-700 hover:bg-green-700/20 hover:border-green-500 transition-all group rounded-sm"
+            >
+              <h3 className="text-2xl font-black text-green-500 group-hover:text-green-400 uppercase tracking-widest mb-2">{t.easy}</h3>
+              <p className="text-gray-400 font-mono">10 {t.lives}</p>
+            </button>
+
+            <button
+              onClick={() => startGame(5)}
+              className="flex-1 p-8 bg-neutral-900 border-2 border-yellow-700 hover:bg-yellow-700/20 hover:border-yellow-500 transition-all group rounded-sm transform scale-105 shadow-2xl z-10"
+            >
+              <h3 className="text-2xl font-black text-yellow-500 group-hover:text-yellow-400 uppercase tracking-widest mb-2">{t.medium}</h3>
+              <p className="text-gray-400 font-mono">5 {t.lives}</p>
+            </button>
+
+            <button
+              onClick={() => startGame(3)}
+              className="flex-1 p-8 bg-neutral-900 border-2 border-red-700 hover:bg-red-700/20 hover:border-red-500 transition-all group rounded-sm"
+            >
+              <h3 className="text-2xl font-black text-red-500 group-hover:text-red-400 uppercase tracking-widest mb-2">{t.hard}</h3>
+              <p className="text-gray-400 font-mono">3 {t.lives}</p>
+            </button>
+          </div>
+          
+          <div className="flex flex-col items-center gap-4">
+             <div className="text-gray-500 text-xs uppercase tracking-widest">
+               {t.chooseDifficulty}
+             </div>
+             <button 
+                onClick={() => setGameState(prev => ({...prev, status: 'leaderboard'}))}
+                className="text-gray-500 hover:text-white uppercase tracking-widest text-sm font-bold border-b border-transparent hover:border-red-600 transition-all pb-1"
+             >
+                {t.leaderboardButton}
+             </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState.status === 'leaderboard') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 relative bg-black">
+         <div className="max-w-2xl w-full bg-neutral-900 border-2 border-gray-800 p-8 relative">
+            <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-8 text-center flex items-center justify-center gap-3">
+               <span className="text-yellow-500">🏆</span> {t.leaderboardTitle}
+            </h2>
+            
+            <div className="space-y-2 mb-8">
+               <div className="grid grid-cols-12 text-gray-500 text-xs uppercase tracking-widest pb-2 border-b border-gray-800">
+                  <div className="col-span-2">{t.pos}</div>
+                  <div className="col-span-7">{t.agent}</div>
+                  <div className="col-span-3 text-right">{t.points}</div>
+               </div>
+               {leaderboard.map((entry, index) => (
+                  <div key={index} className={`grid grid-cols-12 py-3 border-b border-gray-800 items-center ${entry.isUser ? 'bg-red-900/20 text-white' : 'text-gray-400'}`}>
+                     <div className="col-span-2 font-mono font-bold text-lg">
+                        {index === 0 && '🥇'}
+                        {index === 1 && '🥈'}
+                        {index === 2 && '🥉'}
+                        {index > 2 && `#${index + 1}`}
+                     </div>
+                     <div className="col-span-7 font-bold uppercase truncate">
+                        {entry.name} {entry.isUser && <span className="text-[10px] bg-red-600 px-1 rounded ml-2">{t.you}</span>}
+                     </div>
+                     <div className="col-span-3 text-right font-mono text-yellow-500 font-bold">
+                        {entry.score}
+                     </div>
+                  </div>
+               ))}
+            </div>
+
+            <button
+               onClick={() => setGameState(prev => ({ ...prev, status: 'menu' }))}
+               className="w-full py-4 bg-white text-black font-black uppercase tracking-widest hover:bg-gray-200 transition-colors"
+            >
+               {t.back}
+            </button>
+         </div>
+      </div>
+    );
+  }
+
+  if (gameState.status === 'gameover') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-white relative">
+        <div className="absolute inset-0 bg-red-950/20 pointer-events-none"></div>
+        <div className="text-center space-y-8 animate-fade-in relative z-10 max-w-lg w-full bg-neutral-900/80 p-10 border border-red-900">
+          <h2 className="text-5xl font-black text-white uppercase tracking-tighter">{t.gameOver}</h2>
+          
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-gray-400 uppercase tracking-widest text-sm">{t.finalScore}</p>
+            <p className="text-7xl font-mono font-bold text-red-500 text-shadow-red">{gameState.score}</p>
+          </div>
+          
+          {gameState.currentCountry && (
+            <div className="p-6 bg-black/40 border-l-4 border-red-600">
+              <p className="text-gray-500 text-sm mb-2 uppercase">{t.countryWas}</p>
+              <div className="text-4xl font-bold flex items-center justify-center gap-4">
+                <span className="text-5xl shadow-xl">{gameState.currentCountry.flagEmoji}</span>
+                <span className="uppercase">{getCountryName(gameState.currentCountry)}</span>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-4">
+             <button
+               onClick={restartGame}
+               className="w-full py-4 bg-white hover:bg-gray-200 text-black font-black uppercase tracking-widest transition-all text-lg mb-3"
+             >
+               {t.tryAgain}
+             </button>
+             <div className="flex gap-2">
+                <button
+                  onClick={() => setGameState(prev => ({ ...prev, status: 'leaderboard' }))}
+                  className="flex-1 py-3 border border-gray-700 hover:border-yellow-500 text-gray-400 hover:text-yellow-500 font-mono uppercase text-xs tracking-widest transition-all"
+                >
+                  {t.viewRanking}
+                </button>
+                <button
+                  onClick={() => setGameState(prev => ({ ...prev, status: 'menu' }))}
+                  className="flex-1 py-3 border border-gray-700 hover:border-white text-gray-500 hover:text-white font-mono uppercase text-xs tracking-widest transition-all"
+                >
+                  {t.backMenu}
+                </button>
+             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col text-white overflow-x-hidden selection:bg-red-600 selection:text-white">
+      {/* Header */}
+      <header className="w-full p-6 flex justify-between items-center bg-black/50 backdrop-blur-md sticky top-0 z-40 border-b border-white/5">
+        <div className="flex items-center gap-4">
+          <div className="text-2xl font-black tracking-tighter text-white uppercase">
+            Geo<span className="text-red-600">Stats</span>
+          </div>
+          <button 
+             onClick={toggleLanguage}
+             className="text-lg bg-white/10 w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition-all"
+             title="Switch Language"
+          >
+             {gameState.language === 'pt' ? '🇧🇷' : '🇺🇸'}
+          </button>
+        </div>
+        <div className="flex gap-6 font-mono text-sm md:text-lg font-bold">
+           <div className="flex items-center gap-3 text-red-500">
+            <span className="animate-pulse">❤️</span> {gameState.lives}
+          </div>
+          <div className="flex items-center gap-3 text-white">
+            <span className="text-yellow-500">★</span> {gameState.score}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center max-w-6xl mx-auto w-full p-6 md:p-12 gap-12 relative">
+        
+        {/* Success Overlay - Optimized for Instant Feedback */}
+        {gameState.status === 'success' && gameState.currentCountry && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-green-950/90 backdrop-blur-md p-4 animate-fade-in">
+             <div className="bg-neutral-900 p-10 border-4 border-green-500 shadow-[0_0_50px_rgba(34,197,94,0.2)] max-w-xl w-full text-center space-y-8 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-green-600 via-white to-green-600"></div>
+                
+                <div className="text-8xl animate-bounce-short drop-shadow-2xl scale-150 py-4">{gameState.currentCountry.flagEmoji}</div>
+                
+                <div>
+                  <h2 className="text-4xl font-black text-white uppercase tracking-tighter mb-2">{t.success}</h2>
+                  <p className="text-green-500 text-2xl font-mono uppercase">{getCountryName(gameState.currentCountry)}</p>
+                </div>
+                
+                <div className="min-h-[60px] flex items-center justify-center">
+                    {funFact ? (
+                      <div className="bg-black/50 p-6 text-gray-300 italic border-l-2 border-green-600 text-left animate-fade-in">
+                        "{funFact}"
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-gray-500 text-sm animate-pulse">
+                         <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                         {t.loadingFact}
+                      </div>
+                    )}
+                </div>
+
+                <button 
+                  onClick={nextRound}
+                  className="w-full py-5 bg-white hover:bg-gray-200 text-black font-black uppercase tracking-widest text-lg transition-all"
+                >
+                  {t.nextChallenge}
+                </button>
+             </div>
+          </div>
+        )}
+
+        {/* Game Area */}
+        {gameState.currentCountry && (
+          <div className="w-full space-y-10">
+            
+            <div className="text-center space-y-2">
+              <h2 className="text-xl text-red-500 uppercase font-black tracking-[0.2em]">{t.missionTitle}</h2>
+              <p className="text-gray-400 font-light">{t.missionText}</p>
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard 
+                label={t.stats.POPULATION}
+                value={formatPopulation(gameState.currentCountry.population)}
+                colorClass=""
+                icon={<UsersIcon />}
+              />
+              <StatCard 
+                label={t.stats.HDI}
+                value={gameState.currentCountry.hdi.toFixed(3)}
+                colorClass=""
+                icon={<ChartIcon />}
+              />
+              <StatCard 
+                label={t.stats.HOMICIDE}
+                value={gameState.currentCountry.homicideRate}
+                colorClass=""
+                icon={<ShieldIcon />}
+              />
+               <StatCard 
+                label={t.stats.INDEPENDENCE}
+                value={gameState.language === 'en' && gameState.currentCountry.independenceYear_en ? gameState.currentCountry.independenceYear_en : gameState.currentCountry.independenceYear}
+                colorClass=""
+                icon={<CalendarIcon />}
+              />
+            </div>
+
+            {/* Hint Section */}
+            <div className="flex flex-col items-center justify-center gap-4 min-h-[80px] w-full max-w-3xl mx-auto">
+               
+               {/* Unlocked Hints Display */}
+               {gameState.autoHints.length > 0 && (
+                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full mb-4 animate-fade-in">
+                       {gameState.autoHints.map((hint, idx) => (
+                           <div key={idx} className="bg-blue-950/40 border border-blue-500/30 p-3 text-blue-200 text-xs font-mono uppercase tracking-wider text-center shadow-lg">
+                               <span className="text-blue-500 mr-2">ℹ️</span>
+                               {hint}
+                           </div>
+                       ))}
+                   </div>
+               )}
+
+               {/* Hint Buttons Area */}
+               <div className="flex flex-wrap items-center justify-center gap-4">
+                   <button 
+                      onClick={handleRequestHint}
+                      disabled={gameState.autoHints.length >= 3 || gameState.lives <= 1}
+                      className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-gray-800 px-6 py-3 rounded-full hover:border-red-600 hover:bg-red-600/10"
+                   >
+                       <LightBulbIcon />
+                       {t.hintButton}
+                   </button>
+               </div>
+            </div>
+
+            {/* Input Area */}
+            <div className="space-y-6">
+               <GuessInput 
+                 key={gameState.currentCountry.name} 
+                 onGuess={handleGuess} 
+                 disabled={gameState.status !== 'playing'}
+                 feedback={feedbackStatus}
+                 language={gameState.language}
+                 placeholder={t.placeholder}
+                 selectText={t.select}
+                 waitText={t.wait}
+               />
+               
+               {feedbackMessage && (
+                 <div className="flex justify-center">
+                    <p className="text-center text-white bg-red-600 px-6 py-2 font-black uppercase tracking-widest animate-pulse inline-block skew-x-[-12deg]">
+                      {feedbackMessage}
+                    </p>
+                 </div>
+               )}
+            </div>
+            
+            {/* Legend */}
+            <div className="pt-10 grid grid-cols-1 gap-4 text-[10px] text-gray-600 uppercase tracking-wider text-center">
+               <p>{t.source}</p>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default App;
+import { CountryData } from './types';
+
+// Data sources approximation: UNDP, World Bank, UNODC, CIA World Factbook (2022-2024 Estimates)
+export const COUNTRIES: CountryData[] = [
+  // --- América do Sul / South America ---
+  { name: "Brasil", name_en: "Brazil", hdi: 0.760, population: 216400000, homicideRate: 22.3, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇧🇷", language: "Português", language_en: "Portuguese", famousPlayer: "Pelé / Neymar", independenceYear: "1822" },
+  { name: "Argentina", name_en: "Argentina", hdi: 0.849, population: 46600000, homicideRate: 4.6, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇦🇷", language: "Espanhol", language_en: "Spanish", famousPlayer: "Lionel Messi", independenceYear: "1816" },
+  { name: "Colômbia", name_en: "Colombia", hdi: 0.752, population: 52000000, homicideRate: 25.3, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇨🇴", language: "Espanhol", language_en: "Spanish", famousPlayer: "James Rodríguez", independenceYear: "1810" },
+  { name: "Chile", name_en: "Chile", hdi: 0.860, population: 19600000, homicideRate: 6.7, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇨🇱", language: "Espanhol", language_en: "Spanish", famousPlayer: "Arturo Vidal", independenceYear: "1818" },
+  { name: "Peru", name_en: "Peru", hdi: 0.762, population: 34300000, homicideRate: 8.7, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇵🇪", language: "Espanhol", language_en: "Spanish", famousPlayer: "Paolo Guerrero", independenceYear: "1821" },
+  { name: "Uruguai", name_en: "Uruguay", hdi: 0.830, population: 3400000, homicideRate: 11.2, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇺🇾", language: "Espanhol", language_en: "Spanish", famousPlayer: "Luis Suárez", independenceYear: "1825" },
+  { name: "Equador", name_en: "Ecuador", hdi: 0.765, population: 18300000, homicideRate: 44.5, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇪🇨", language: "Espanhol", language_en: "Spanish", famousPlayer: "Antonio Valencia", independenceYear: "1809" },
+  { name: "Venezuela", name_en: "Venezuela", hdi: 0.690, population: 29000000, homicideRate: 26.8, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇻🇪", language: "Espanhol", language_en: "Spanish", famousPlayer: "Salomón Rondón", independenceYear: "1811" },
+  { name: "Bolívia", name_en: "Bolivia", hdi: 0.692, population: 12400000, homicideRate: 4.0, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇧🇴", language: "Espanhol (+36 nativos)", language_en: "Spanish (+36 native)", famousPlayer: "Marcelo Martins", independenceYear: "1825" },
+  { name: "Paraguai", name_en: "Paraguay", hdi: 0.717, population: 6800000, homicideRate: 7.0, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇵🇾", language: "Espanhol / Guarani", language_en: "Spanish / Guarani", famousPlayer: "Roque Santa Cruz", independenceYear: "1811" },
+  { name: "Guiana", name_en: "Guyana", hdi: 0.714, population: 800000, homicideRate: 16.0, continent: "América do Sul", continent_en: "South America", flagEmoji: "🇬🇾", language: "Inglês", language_en: "English", famousPlayer: "Shivnarine Chanderpaul (Cricket)", independenceYear: "1966" },
+
+  // --- América do Norte e Central / North & Central America ---
+  { name: "Estados Unidos", name_en: "United States", hdi: 0.927, population: 334900000, homicideRate: 6.4, continent: "América do Norte", continent_en: "North America", flagEmoji: "🇺🇸", language: "Inglês", language_en: "English", famousPlayer: "LeBron James (NBA)", independenceYear: "1776" },
+  { name: "Canadá", name_en: "Canada", hdi: 0.935, population: 40000000, homicideRate: 2.3, continent: "América do Norte", continent_en: "North America", flagEmoji: "🇨🇦", language: "Inglês / Francês", language_en: "English / French", famousPlayer: "Alphonso Davies", independenceYear: "1867" },
+  { name: "México", name_en: "Mexico", hdi: 0.758, population: 128500000, homicideRate: 26.1, continent: "América do Norte", continent_en: "North America", flagEmoji: "🇲🇽", language: "Espanhol", language_en: "Spanish", famousPlayer: "Hugo Sánchez", independenceYear: "1810" },
+  { name: "Cuba", name_en: "Cuba", hdi: 0.764, population: 11000000, homicideRate: 4.4, continent: "América Central", continent_en: "Central America", flagEmoji: "🇨🇺", language: "Espanhol", language_en: "Spanish", famousPlayer: "Mijaín López (Luta)", independenceYear: "1902" },
+  { name: "Jamaica", name_en: "Jamaica", hdi: 0.706, population: 2800000, homicideRate: 53.3, continent: "América Central", continent_en: "Central America", flagEmoji: "🇯🇲", language: "Inglês", language_en: "English", famousPlayer: "Usain Bolt (Atleta)", independenceYear: "1962" },
+  { name: "Costa Rica", name_en: "Costa Rica", hdi: 0.806, population: 5200000, homicideRate: 12.2, continent: "América Central", continent_en: "Central America", flagEmoji: "🇨🇷", language: "Espanhol", language_en: "Spanish", famousPlayer: "Keylor Navas", independenceYear: "1821" },
+  { name: "El Salvador", name_en: "El Salvador", hdi: 0.675, population: 6300000, homicideRate: 7.8, continent: "América Central", continent_en: "Central America", flagEmoji: "🇸🇻", language: "Espanhol", language_en: "Spanish", famousPlayer: "Mágico González", independenceYear: "1841" },
+  { name: "Panamá", name_en: "Panama", hdi: 0.820, population: 4400000, homicideRate: 11.5, continent: "América Central", continent_en: "Central America", flagEmoji: "🇵🇦", language: "Espanhol", language_en: "Spanish", famousPlayer: "Mariano Rivera (Baseball)", independenceYear: "1903" },
+  { name: "Guatemala", name_en: "Guatemala", hdi: 0.627, population: 17600000, homicideRate: 17.3, continent: "América Central", continent_en: "Central America", flagEmoji: "🇬🇹", language: "Espanhol", language_en: "Spanish", famousPlayer: "Carlos Ruiz", independenceYear: "1821" },
+  { name: "Honduras", name_en: "Honduras", hdi: 0.621, population: 10600000, homicideRate: 35.8, continent: "América Central", continent_en: "Central America", flagEmoji: "🇭🇳", language: "Espanhol", language_en: "Spanish", famousPlayer: "David Suazo", independenceYear: "1821" },
+  { name: "Nicarágua", name_en: "Nicaragua", hdi: 0.665, population: 6800000, homicideRate: 6.7, continent: "América Central", continent_en: "Central America", flagEmoji: "🇳🇮", language: "Espanhol", language_en: "Spanish", famousPlayer: "Alexis Argüello (Boxe)", independenceYear: "1821" },
+  { name: "República Dominicana", name_en: "Dominican Republic", hdi: 0.766, population: 11300000, homicideRate: 10.5, continent: "América Central", continent_en: "Central America", flagEmoji: "🇩🇴", language: "Espanhol", language_en: "Spanish", famousPlayer: "Albert Pujols (Baseball)", independenceYear: "1844" },
+  { name: "Haiti", name_en: "Haiti", hdi: 0.552, population: 11700000, homicideRate: 40.9, continent: "América Central", continent_en: "Central America", flagEmoji: "🇭🇹", language: "Francês / Crioulo", language_en: "French / Creole", famousPlayer: "Duckens Nazon", independenceYear: "1804" },
+  { name: "Trinidad e Tobago", name_en: "Trinidad and Tobago", hdi: 0.814, population: 1500000, homicideRate: 39.5, continent: "América Central", continent_en: "Central America", flagEmoji: "🇹🇹", language: "Inglês", language_en: "English", famousPlayer: "Dwight Yorke", independenceYear: "1962" },
+
+  // --- Europa / Europe ---
+  { name: "Noruega", name_en: "Norway", hdi: 0.966, population: 5500000, homicideRate: 0.5, continent: "Europa", continent_en: "Europe", flagEmoji: "🇳🇴", language: "Norueguês", language_en: "Norwegian", famousPlayer: "Erling Haaland", independenceYear: "1905" },
+  { name: "Alemanha", name_en: "Germany", hdi: 0.950, population: 84400000, homicideRate: 0.8, continent: "Europa", continent_en: "Europe", flagEmoji: "🇩🇪", language: "Alemão", language_en: "German", famousPlayer: "Franz Beckenbauer", independenceYear: "1871" },
+  { name: "Reino Unido", name_en: "United Kingdom", hdi: 0.940, population: 67700000, homicideRate: 1.0, continent: "Europa", continent_en: "Europe", flagEmoji: "🇬🇧", language: "Inglês", language_en: "English", famousPlayer: "David Beckham", independenceYear: "1066 (Unif.)", independenceYear_en: "1066 (Unif.)" },
+  { name: "França", name_en: "France", hdi: 0.910, population: 68000000, homicideRate: 1.1, continent: "Europa", continent_en: "Europe", flagEmoji: "🇫🇷", language: "Francês", language_en: "French", famousPlayer: "Kylian Mbappé", independenceYear: "843 (Verdun)", independenceYear_en: "843 (Verdun)" },
+  { name: "Itália", name_en: "Italy", hdi: 0.906, population: 58900000, homicideRate: 0.5, continent: "Europa", continent_en: "Europe", flagEmoji: "🇮🇹", language: "Italiano", language_en: "Italian", famousPlayer: "Roberto Baggio", independenceYear: "1861" },
+  { name: "Espanha", name_en: "Spain", hdi: 0.911, population: 48000000, homicideRate: 0.6, continent: "Europa", continent_en: "Europe", flagEmoji: "🇪🇸", language: "Espanhol", language_en: "Spanish", famousPlayer: "Rafael Nadal (Tênis)", independenceYear: "1492 (Unif.)", independenceYear_en: "1492 (Unif.)" },
+  { name: "Portugal", name_en: "Portugal", hdi: 0.874, population: 10400000, homicideRate: 0.8, continent: "Europa", continent_en: "Europe", flagEmoji: "🇵🇹", language: "Português", language_en: "Portuguese", famousPlayer: "Cristiano Ronaldo", independenceYear: "1143" },
+  { name: "Rússia", name_en: "Russia", hdi: 0.821, population: 144400000, homicideRate: 6.8, continent: "Europa/Ásia", continent_en: "Europe/Asia", flagEmoji: "🇷🇺", language: "Russo", language_en: "Russian", famousPlayer: "Daniil Medvedev (Tênis)", independenceYear: "1991 (Federação)", independenceYear_en: "1991 (Federation)" },
+  { name: "Ucrânia", name_en: "Ukraine", hdi: 0.734, population: 37000000, homicideRate: 6.2, continent: "Europa", continent_en: "Europe", flagEmoji: "🇺🇦", language: "Ucraniano", language_en: "Ukrainian", famousPlayer: "Andriy Shevchenko", independenceYear: "1991" },
+  { name: "Suíça", name_en: "Switzerland", hdi: 0.967, population: 8800000, homicideRate: 0.5, continent: "Europa", continent_en: "Europe", flagEmoji: "🇨🇭", language: "Alemão/Francês/Ital.", language_en: "German/French/Ital.", famousPlayer: "Roger Federer (Tênis)", independenceYear: "1291" },
+  { name: "Holanda", name_en: "Netherlands", hdi: 0.946, population: 17800000, homicideRate: 0.6, continent: "Europa", continent_en: "Europe", flagEmoji: "🇳🇱", language: "Holandês", language_en: "Dutch", famousPlayer: "Max Verstappen (F1)", independenceYear: "1581" },
+  { name: "Bélgica", name_en: "Belgium", hdi: 0.942, population: 11700000, homicideRate: 1.1, continent: "Europa", continent_en: "Europe", flagEmoji: "🇧🇪", language: "Holandês/Francês", language_en: "Dutch/French", famousPlayer: "Kevin De Bruyne", independenceYear: "1830" },
+  { name: "Suécia", name_en: "Sweden", hdi: 0.952, population: 10500000, homicideRate: 1.1, continent: "Europa", continent_en: "Europe", flagEmoji: "🇸🇪", language: "Sueco", language_en: "Swedish", famousPlayer: "Zlatan Ibrahimović", independenceYear: "1523" },
+  { name: "Polônia", name_en: "Poland", hdi: 0.881, population: 36600000, homicideRate: 0.7, continent: "Europa", continent_en: "Europe", flagEmoji: "🇵🇱", language: "Polonês", language_en: "Polish", famousPlayer: "Robert Lewandowski", independenceYear: "1918" },
+  { name: "Grécia", name_en: "Greece", hdi: 0.893, population: 10300000, homicideRate: 0.8, continent: "Europa", continent_en: "Europe", flagEmoji: "🇬🇷", language: "Grego", language_en: "Greek", famousPlayer: "Giannis Antetokounmpo (NBA)", independenceYear: "1821" },
+  { name: "Irlanda", name_en: "Ireland", hdi: 0.950, population: 5100000, homicideRate: 0.9, continent: "Europa", continent_en: "Europe", flagEmoji: "🇮🇪", language: "Inglês / Irlandês", language_en: "English / Irish", famousPlayer: "Conor McGregor (MMA)", independenceYear: "1922" },
+  { name: "Dinamarca", name_en: "Denmark", hdi: 0.948, population: 5900000, homicideRate: 1.0, continent: "Europa", continent_en: "Europe", flagEmoji: "🇩🇰", language: "Dinamarquês", language_en: "Danish", famousPlayer: "Christian Eriksen", independenceYear: "Século 8", independenceYear_en: "8th Century" },
+  { name: "Finlândia", name_en: "Finland", hdi: 0.940, population: 5600000, homicideRate: 1.6, continent: "Europa", continent_en: "Europe", flagEmoji: "🇫🇮", language: "Finlandês", language_en: "Finnish", famousPlayer: "Kimi Räikkönen (F1)", independenceYear: "1917" },
+  { name: "Áustria", name_en: "Austria", hdi: 0.926, population: 9100000, homicideRate: 0.7, continent: "Europa", continent_en: "Europe", flagEmoji: "🇦🇹", language: "Alemão", language_en: "German", famousPlayer: "David Alaba", independenceYear: "1955 (Rest.)", independenceYear_en: "1955 (Rest.)" },
+  { name: "Croácia", name_en: "Croatia", hdi: 0.865, population: 3800000, homicideRate: 0.8, continent: "Europa", continent_en: "Europe", flagEmoji: "🇭🇷", language: "Croata", language_en: "Croatian", famousPlayer: "Luka Modrić", independenceYear: "1991" },
+  { name: "Sérvia", name_en: "Serbia", hdi: 0.805, population: 6600000, homicideRate: 1.0, continent: "Europa", continent_en: "Europe", flagEmoji: "🇷🇸", language: "Sérvio", language_en: "Serbian", famousPlayer: "Novak Djokovic (Tênis)", independenceYear: "2006" },
+  { name: "República Tcheca", name_en: "Czechia", hdi: 0.895, population: 10800000, homicideRate: 0.6, continent: "Europa", continent_en: "Europe", flagEmoji: "🇨🇿", language: "Tcheco", language_en: "Czech", famousPlayer: "Petr Čech", independenceYear: "1993" },
+  { name: "Hungria", name_en: "Hungary", hdi: 0.851, population: 9600000, homicideRate: 0.8, continent: "Europa", continent_en: "Europe", flagEmoji: "🇭🇺", language: "Húngaro", language_en: "Hungarian", famousPlayer: "Ferenc Puskás", independenceYear: "1000" },
+  { name: "Romênia", name_en: "Romania", hdi: 0.827, population: 19000000, homicideRate: 1.3, continent: "Europa", continent_en: "Europe", flagEmoji: "🇷🇴", language: "Romeno", language_en: "Romanian", famousPlayer: "Gheorghe Hagi", independenceYear: "1877" },
+  { name: "Bulgária", name_en: "Bulgaria", hdi: 0.799, population: 6400000, homicideRate: 1.1, continent: "Europa", continent_en: "Europe", flagEmoji: "🇧🇬", language: "Búlgaro", language_en: "Bulgarian", famousPlayer: "Hristo Stoichkov", independenceYear: "1908" },
+  { name: "Islândia", name_en: "Iceland", hdi: 0.959, population: 380000, homicideRate: 0.5, continent: "Europa", continent_en: "Europe", flagEmoji: "🇮🇸", language: "Islandês", language_en: "Icelandic", famousPlayer: "Eidur Gudjohnsen", independenceYear: "1944" },
+  { name: "Estônia", name_en: "Estonia", hdi: 0.899, population: 1360000, homicideRate: 1.9, continent: "Europa", continent_en: "Europe", flagEmoji: "🇪🇪", language: "Estoniano", language_en: "Estonian", famousPlayer: "Ragnar Klavan", independenceYear: "1991" },
+
+  // --- Ásia / Asia ---
+  { name: "Japão", name_en: "Japan", hdi: 0.920, population: 123300000, homicideRate: 0.2, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇯🇵", language: "Japonês", language_en: "Japanese", famousPlayer: "Shohei Ohtani (Baseball)", independenceYear: "660 a.C.", independenceYear_en: "660 BC" },
+  { name: "China", name_en: "China", hdi: 0.788, population: 1425000000, homicideRate: 0.5, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇨🇳", language: "Mandarim", language_en: "Mandarin", famousPlayer: "Yao Ming (Basquete)", independenceYear: "221 a.C. (Unif.)", independenceYear_en: "221 BC (Unif.)" },
+  { name: "Índia", name_en: "India", hdi: 0.644, population: 1428000000, homicideRate: 2.9, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇮🇳", language: "Hindi / Inglês", language_en: "Hindi / English", famousPlayer: "Virat Kohli (Cricket)", independenceYear: "1947" },
+  { name: "Coreia do Sul", name_en: "South Korea", hdi: 0.929, population: 51700000, homicideRate: 0.5, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇰🇷", language: "Coreano", language_en: "Korean", famousPlayer: "Son Heung-min", independenceYear: "1948" },
+  { name: "Indonésia", name_en: "Indonesia", hdi: 0.713, population: 277500000, homicideRate: 0.4, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇮🇩", language: "Indonésio", language_en: "Indonesian", famousPlayer: "Bambang Pamungkas", independenceYear: "1945" },
+  { name: "Arábia Saudita", name_en: "Saudi Arabia", hdi: 0.875, population: 36000000, homicideRate: 0.8, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇸🇦", language: "Árabe", language_en: "Arabic", famousPlayer: "Salem Al-Dawsari", independenceYear: "1932" },
+  { name: "Turquia", name_en: "Turkey", hdi: 0.855, population: 85300000, homicideRate: 2.5, continent: "Ásia/Europa", continent_en: "Asia/Europe", flagEmoji: "🇹🇷", language: "Turco", language_en: "Turkish", famousPlayer: "Arda Güler", independenceYear: "1923" },
+  { name: "Irã", name_en: "Iran", hdi: 0.780, population: 89000000, homicideRate: 2.2, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇮🇷", language: "Persa", language_en: "Persian", famousPlayer: "Mehdi Taremi", independenceYear: "1979 (Rep. Islâmica)", independenceYear_en: "1979 (Islamic Rep.)" },
+  { name: "Vietnã", name_en: "Vietnam", hdi: 0.726, population: 99500000, homicideRate: 1.5, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇻🇳", language: "Vietnamita", language_en: "Vietnamese", famousPlayer: "Lê Công Vinh", independenceYear: "1945" },
+  { name: "Tailândia", name_en: "Thailand", hdi: 0.803, population: 71800000, homicideRate: 2.6, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇹🇭", language: "Tailandês", language_en: "Thai", famousPlayer: "Alex Albon (F1)", independenceYear: "1238 (Reino)", independenceYear_en: "1238 (Kingdom)" },
+  { name: "Paquistão", name_en: "Pakistan", hdi: 0.540, population: 240500000, homicideRate: 3.8, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇵🇰", language: "Urdu / Inglês", language_en: "Urdu / English", famousPlayer: "Babar Azam (Cricket)", independenceYear: "1947" },
+  { name: "Filipinas", name_en: "Philippines", hdi: 0.710, population: 117300000, homicideRate: 4.3, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇵🇭", language: "Filipino / Inglês", language_en: "Filipino / English", famousPlayer: "Manny Pacquiao (Boxe)", independenceYear: "1898" },
+  { name: "Israel", name_en: "Israel", hdi: 0.915, population: 9700000, homicideRate: 1.6, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇮🇱", language: "Hebraico", language_en: "Hebrew", famousPlayer: "Gal Gadot (Atriz/Modelo)", independenceYear: "1948" },
+  { name: "Malásia", name_en: "Malaysia", hdi: 0.807, population: 34000000, homicideRate: 2.1, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇲🇾", language: "Malaio", language_en: "Malay", famousPlayer: "Lee Chong Wei (Badminton)", independenceYear: "1957" },
+  { name: "Singapura", name_en: "Singapore", hdi: 0.939, population: 5900000, homicideRate: 0.1, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇸🇬", language: "Inglês / Malaio / Mandarim", language_en: "English / Malay / Mandarin", famousPlayer: "Joseph Schooling (Natação)", independenceYear: "1965" },
+  { name: "Bangladesh", name_en: "Bangladesh", hdi: 0.661, population: 173000000, homicideRate: 2.4, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇧🇩", language: "Bengali", language_en: "Bengali", famousPlayer: "Shakib Al Hasan (Cricket)", independenceYear: "1971" },
+  { name: "Cazaquistão", name_en: "Kazakhstan", hdi: 0.811, population: 20000000, homicideRate: 3.2, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇰🇿", language: "Cazaque / Russo", language_en: "Kazakh / Russian", famousPlayer: "Gennady Golovkin (Boxe)", independenceYear: "1991" },
+  { name: "Emirados Árabes Unidos", name_en: "United Arab Emirates", hdi: 0.911, population: 9500000, homicideRate: 0.5, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇦🇪", language: "Árabe", language_en: "Arabic", famousPlayer: "Omar Abdulrahman", independenceYear: "1971" },
+  { name: "Catar", name_en: "Qatar", hdi: 0.855, population: 2700000, homicideRate: 0.4, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇶🇦", language: "Árabe", language_en: "Arabic", famousPlayer: "Mutaz Essa Barshim (Atleta)", independenceYear: "1971" },
+  { name: "Coreia do Norte", name_en: "North Korea", hdi: 0.5, population: 26000000, homicideRate: 4.4, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇰🇵", language: "Coreano", language_en: "Korean", famousPlayer: "Han Kwang-song", independenceYear: "1948" },
+  { name: "Afeganistão", name_en: "Afghanistan", hdi: 0.462, population: 42000000, homicideRate: 6.7, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇦🇫", language: "Pashto / Dari", language_en: "Pashto / Dari", famousPlayer: "Rashid Khan (Cricket)", independenceYear: "1919" },
+  { name: "Sri Lanka", name_en: "Sri Lanka", hdi: 0.782, population: 22000000, homicideRate: 3.4, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇱🇰", language: "Cingalês / Tamil", language_en: "Sinhala / Tamil", famousPlayer: "Muttiah Muralitharan (Cricket)", independenceYear: "1948" },
+  { name: "Taiwan", name_en: "Taiwan", hdi: 0.926, population: 23400000, homicideRate: 0.8, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇹🇼", language: "Mandarim", language_en: "Mandarin", famousPlayer: "Chou Tzu-yu (K-pop)", independenceYear: "1912/1949" },
+  { name: "Iraque", name_en: "Iraq", hdi: 0.673, population: 45000000, homicideRate: 10.0, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇮🇶", language: "Árabe / Curdo", language_en: "Arabic / Kurdish", famousPlayer: "Younis Mahmoud", independenceYear: "1932" },
+  { name: "Líbano", name_en: "Lebanon", hdi: 0.706, population: 5300000, homicideRate: 2.0, continent: "Ásia", continent_en: "Asia", flagEmoji: "🇱🇧", language: "Árabe", language_en: "Arabic", famousPlayer: "Keanu Reeves (Nascido lá)", independenceYear: "1943" },
+
+  // --- África / Africa ---
+  { name: "Nigéria", name_en: "Nigeria", hdi: 0.548, population: 223800000, homicideRate: 22.0, continent: "África", continent_en: "Africa", flagEmoji: "🇳Γ", language: "Inglês", language_en: "English", famousPlayer: "Victor Osimhen", independenceYear: "1960" },
+  { name: "África do Sul", name_en: "South Africa", hdi: 0.717, population: 60400000, homicideRate: 41.5, continent: "África", continent_en: "Africa", flagEmoji: "🇿🇦", language: "11 idiomas oficiais", language_en: "11 official languages", famousPlayer: "Siya Kolisi (Rugby)", independenceYear: "1910" },
+  { name: "Egito", name_en: "Egypt", hdi: 0.728, population: 112700000, homicideRate: 1.3, continent: "África", continent_en: "Africa", flagEmoji: "🇪🇬", language: "Árabe", language_en: "Arabic", famousPlayer: "Mohamed Salah", independenceYear: "1922" },
+  { name: "Marrocos", name_en: "Morocco", hdi: 0.698, population: 37800000, homicideRate: 1.3, continent: "África", continent_en: "Africa", flagEmoji: "🇲🇦", language: "Árabe / Berbere", language_en: "Arabic / Berber", famousPlayer: "Achraf Hakimi", independenceYear: "1956" },
+  { name: "Gana", name_en: "Ghana", hdi: 0.602, population: 34000000, homicideRate: 2.1, continent: "África", continent_en: "Africa", flagEmoji: "🇬🇭", language: "Inglês", language_en: "English", famousPlayer: "Mohammed Kudus", independenceYear: "1957" },
+  { name: "Quênia", name_en: "Kenya", hdi: 0.601, population: 55000000, homicideRate: 5.3, continent: "África", continent_en: "Africa", flagEmoji: "🇰🇪", language: "Suaíli / Inglês", language_en: "Swahili / English", famousPlayer: "Eliud Kipchoge (Maratona)", independenceYear: "1963" },
+  { name: "Etiópia", name_en: "Ethiopia", hdi: 0.498, population: 126500000, homicideRate: 8.8, continent: "África", continent_en: "Africa", flagEmoji: "🇪🇹", language: "Amárico", language_en: "Amharic", famousPlayer: "Haile Gebrselassie (Atleta)", independenceYear: "Antiguidade", independenceYear_en: "Antiquity" },
+  { name: "Senegal", name_en: "Senegal", hdi: 0.517, population: 18000000, homicideRate: 0.3, continent: "África", continent_en: "Africa", flagEmoji: "🇸🇳", language: "Francês", language_en: "French", famousPlayer: "Sadio Mané", independenceYear: "1960" },
+  { name: "Camarões", name_en: "Cameroon", hdi: 0.587, population: 28600000, homicideRate: 4.5, continent: "África", continent_en: "Africa", flagEmoji: "🇨🇲", language: "Francês / Inglês", language_en: "French / English", famousPlayer: "Samuel Eto'o", independenceYear: "1960" },
+  { name: "Costa do Marfim", name_en: "Ivory Coast", hdi: 0.534, population: 29000000, homicideRate: 11.6, continent: "África", continent_en: "Africa", flagEmoji: "🇨🇮", language: "Francês", language_en: "French", famousPlayer: "Didier Drogba", independenceYear: "1960" },
+  { name: "Argélia", name_en: "Algeria", hdi: 0.745, population: 46000000, homicideRate: 1.3, continent: "África", continent_en: "Africa", flagEmoji: "🇩🇿", language: "Árabe", language_en: "Arabic", famousPlayer: "Riyad Mahrez", independenceYear: "1962" },
+  { name: "Tunísia", name_en: "Tunisia", hdi: 0.732, population: 12400000, homicideRate: 4.6, continent: "África", continent_en: "Africa", flagEmoji: "🇹🇳", language: "Árabe", language_en: "Arabic", famousPlayer: "Ons Jabeur (Tênis)", independenceYear: "1956" },
+  { name: "Angola", name_en: "Angola", hdi: 0.591, population: 36000000, homicideRate: 4.8, continent: "África", continent_en: "Africa", flagEmoji: "🇦🇴", language: "Português", language_en: "Portuguese", famousPlayer: "Manucho", independenceYear: "1975" },
+  { name: "Moçambique", name_en: "Mozambique", hdi: 0.461, population: 33000000, homicideRate: 3.5, continent: "África", continent_en: "Africa", flagEmoji: "🇲🇿", language: "Português", language_en: "Portuguese", famousPlayer: "Eusébio (Nascido lá)", independenceYear: "1975" },
+  { name: "R.D. Congo", name_en: "DR Congo", hdi: 0.481, population: 102000000, homicideRate: 13.5, continent: "África", continent_en: "Africa", flagEmoji: "🇨🇩", language: "Francês", language_en: "French", famousPlayer: "Dikembe Mutombo (Basquete)", independenceYear: "1960" },
+  { name: "Zimbábue", name_en: "Zimbabwe", hdi: 0.550, population: 16000000, homicideRate: 7.5, continent: "África", continent_en: "Africa", flagEmoji: "🇿🇼", language: "Inglês / Shona", language_en: "English / Shona", famousPlayer: "Bruce Grobbelaar", independenceYear: "1980" },
+  { name: "Tanzânia", name_en: "Tanzania", hdi: 0.532, population: 67000000, homicideRate: 6.5, continent: "África", continent_en: "Africa", flagEmoji: "🇹🇿", language: "Suaíli / Inglês", language_en: "Swahili / English", famousPlayer: "Mbwana Samatta", independenceYear: "1961" },
+  { name: "Somália", name_en: "Somalia", hdi: 0.380, population: 18000000, homicideRate: 4.3, continent: "África", continent_en: "Africa", flagEmoji: "🇸🇴", language: "Somali", language_en: "Somali", famousPlayer: "Mo Farah (Nascido lá)", independenceYear: "1960" },
+  { name: "Uganda", name_en: "Uganda", hdi: 0.550, population: 48000000, homicideRate: 9.7, continent: "África", continent_en: "Africa", flagEmoji: "🇺🇬", language: "Inglês / Suaíli", language_en: "English / Swahili", famousPlayer: "Joshua Cheptegei (Atleta)", independenceYear: "1962" },
+  { name: "Madagascar", name_en: "Madagascar", hdi: 0.487, population: 30000000, homicideRate: 7.7, continent: "África", continent_en: "Africa", flagEmoji: "🇲🇬", language: "Malgaxe / Francês", language_en: "Malagasy / French", famousPlayer: "Anicet Abel", independenceYear: "1960" },
+  { name: "Mali", name_en: "Mali", hdi: 0.410, population: 23000000, homicideRate: 10.9, continent: "África", continent_en: "Africa", flagEmoji: "🇲🇱", language: "Francês", language_en: "French", famousPlayer: "Seydou Keita", independenceYear: "1960" },
+
+  // --- Oceania ---
+  { name: "Austrália", name_en: "Australia", hdi: 0.946, population: 26500000, homicideRate: 0.8, continent: "Oceania", continent_en: "Oceania", flagEmoji: "🇦🇺", language: "Inglês", language_en: "English", famousPlayer: "Tim Cahill", independenceYear: "1901" },
+  { name: "Nova Zelândia", name_en: "New Zealand", hdi: 0.939, population: 5200000, homicideRate: 0.7, continent: "Oceania", continent_en: "Oceania", flagEmoji: "🇳🇿", language: "Inglês / Maori", language_en: "English / Maori", famousPlayer: "Jonah Lomu (Rugby)", independenceYear: "1907" },
+  { name: "Fiji", name_en: "Fiji", hdi: 0.730, population: 936000, homicideRate: 2.3, continent: "Oceania", continent_en: "Oceania", flagEmoji: "🇫🇯", language: "Inglês / Fijiano", language_en: "English / Fijian", famousPlayer: "Vijay Singh (Golf)", independenceYear: "1970" },
+  { name: "Papua Nova Guiné", name_en: "Papua New Guinea", hdi: 0.568, population: 10300000, homicideRate: 10.4, continent: "Oceania", continent_en: "Oceania", flagEmoji: "🇵🇬", language: "Inglês / Tok Pisin", language_en: "English / Tok Pisin", famousPlayer: "Justin Olam (Rugby)", independenceYear: "1975" },
+  { name: "Samoa", name_en: "Samoa", hdi: 0.702, population: 225000, homicideRate: 3.2, continent: "Oceania", continent_en: "Oceania", flagEmoji: "🇼🇸", language: "Samoano / Inglês", language_en: "Samoan / English", famousPlayer: "The Rock (Origem)", independenceYear: "1962" }
+];
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GeoStats - O Desafio Global. Teste seus conhecimentos geográficos adivinhando países com base em IDH, população e estatísticas reais." />
+    <meta name="keywords" content="geografia, quiz, jogo, idh, população, países, educativo" />
+    <meta name="theme-color" content="#050101" />
+    <title>GeoStats - O Desafio Global</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                dark: '#0f0505', // Very dark red/black
+                red: '#dc2626',
+                accent: '#ffffff',
+              }
+            },
+            animation: {
+              'bounce-short': 'bounce 0.5s ease-in-out 2',
+              'fade-in': 'fadeIn 0.5s ease-out forwards',
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #050101;
+        color: #ffffff;
+        font-family: 'Inter', sans-serif;
+        background-image: radial-gradient(circle at 50% 0%, #450a0a 0%, #050101 70%);
+        min-height: 100vh;
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1f0505; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #991b1b; 
+        border-radius: 0px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #dc2626; 
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.32.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
